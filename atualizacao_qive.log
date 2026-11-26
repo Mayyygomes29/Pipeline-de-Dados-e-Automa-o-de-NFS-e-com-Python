@@ -1,0 +1,113 @@
+2026-11-17 21:09:08,800 - INFO - ==================================================
+2026-11-17 21:09:08,801 - INFO - INICIANDO ATUALIZAÇÃO DA QIVE
+2026-11-17 21:12:33,540 - INFO - Atualização concluída com sucesso! Total de notas: 5766 | Tempo: 204.74 segundos
+2026-11-19 14:22:20,027 - INFO - ==================================================
+2026-11-19 14:22:20,028 - INFO - INICIANDO ATUALIZAÇÃO DA QIVE
+2026-11-19 14:24:01,182 - INFO - Atualização concluída com sucesso! Total de notas: 5774 | Tempo: 101.15 segundos
+2026-11-19 14:54:49,545 - INFO - ==================================================
+2026-11-19 14:54:49,546 - INFO - INICIANDO ATUALIZAÇÃO DA QIVE
+2026-11-19 14:56:23,595 - INFO - Atualização concluída com sucesso! Total de notas: 5774 | Tempo: 94.05 segundos
+2026-11-23 14:18:38,447 - INFO - ==================================================
+2026-11-23 14:18:38,448 - INFO - INICIANDO ATUALIZAÇÃO DA QIVE
+2026-11-23 14:20:05,943 - INFO - Atualização concluída com sucesso! Total de notas: 5774 | Tempo: 87.50 segundos
+2026-11-23 14:36:49,065 - INFO - ==================================================
+2026-11-23 14:36:49,065 - INFO - INICIANDO ATUALIZAÇÃO DA QIVE
+2026-11-23 14:38:06,168 - INFO - Atualização concluída com sucesso! Total de notas: 5181 | Tempo: 77.10 segundos
+2026-11-24 13:19:00,828 - INFO - ==================================================
+2026-11-24 13:19:00,830 - INFO - INICIANDO ATUALIZAÇÃO DA QIVE
+2026-11-24 13:20:24,567 - INFO - Atualização concluída com sucesso! Total de notas: 5185 | Tempo: 83.74 segundos
+2026-11-24 13:20:59,340 - INFO - ==================================================
+2026-11-24 13:20:59,340 - INFO - INICIANDO ATUALIZAÇÃO DA QIVE
+2026-11-24 13:20:59,407 - INFO - Atualização concluída com sucesso! Total de notas: 5185 | Tempo: 0.07 segundos
+2026-11-25 13:00:34,713 - INFO - ==================================================
+2026-11-25 13:00:34,714 - INFO - INICIANDO ATUALIZAÇÃO DA QIVE
+2026-11-25 13:00:34,812 - ERROR - Erro na atualização: Object of type datetime is not JSON serializable
+Traceback (most recent call last):
+  File "C:\Users\MayaraGomesSilva\Downloads\cr api\atualizar.py", line 30, in atualizar
+    dados = conectando_api()
+  File "C:\Users\MayaraGomesSilva\Downloads\cr api\src\conexao.py", line 105, in conectando_api
+    response = session.post(
+        BASE_URL,
+    ...<2 lines>...
+        timeout=(10, 60)
+    )
+  File "C:\Users\MayaraGomesSilva\Downloads\cr api\venv\Lib\site-packages\requests\sessions.py", line 712, in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\MayaraGomesSilva\Downloads\cr api\venv\Lib\site-packages\requests\sessions.py", line 635, in request
+    prep = self.prepare_request(req)
+  File "C:\Users\MayaraGomesSilva\Downloads\cr api\venv\Lib\site-packages\requests\sessions.py", line 541, in prepare_request
+    p.prepare(
+    ~~~~~~~~~^
+        method=method.upper(),
+        ^^^^^^^^^^^^^^^^^^^^^^
+    ...<10 lines>...
+        hooks=merge_hooks(request.hooks, self.hooks),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\MayaraGomesSilva\Downloads\cr api\venv\Lib\site-packages\requests\models.py", line 442, in prepare
+    self.prepare_body(data, files, json)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\MayaraGomesSilva\Downloads\cr api\venv\Lib\site-packages\requests\models.py", line 592, in prepare_body
+    body = complexjson.dumps(json, allow_nan=False)
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\json\__init__.py", line 242, in dumps
+    **kw).encode(obj)
+          ~~~~~~^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\json\encoder.py", line 202, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\json\encoder.py", line 263, in iterencode
+    return _iterencode(o, 0)
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\json\encoder.py", line 182, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+                    f'is not JSON serializable')
+TypeError: Object of type datetime is not JSON serializable
+2026-11-25 13:01:17,838 - INFO - ==================================================
+2026-11-25 13:01:17,838 - INFO - INICIANDO ATUALIZAÇÃO DA QIVE
+2026-11-25 13:01:17,944 - ERROR - Erro na atualização: Object of type datetime is not JSON serializable
+Traceback (most recent call last):
+  File "C:\Users\MayaraGomesSilva\Downloads\cr api\atualizar.py", line 30, in atualizar
+    dados = conectando_api()
+  File "C:\Users\MayaraGomesSilva\Downloads\cr api\src\conexao.py", line 105, in conectando_api
+    response = session.post(
+        BASE_URL,
+    ...<2 lines>...
+        timeout=(10, 60)
+    )
+  File "C:\Users\MayaraGomesSilva\Downloads\cr api\venv\Lib\site-packages\requests\sessions.py", line 712, in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\MayaraGomesSilva\Downloads\cr api\venv\Lib\site-packages\requests\sessions.py", line 635, in request
+    prep = self.prepare_request(req)
+  File "C:\Users\MayaraGomesSilva\Downloads\cr api\venv\Lib\site-packages\requests\sessions.py", line 541, in prepare_request
+    p.prepare(
+    ~~~~~~~~~^
+        method=method.upper(),
+        ^^^^^^^^^^^^^^^^^^^^^^
+    ...<10 lines>...
+        hooks=merge_hooks(request.hooks, self.hooks),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\MayaraGomesSilva\Downloads\cr api\venv\Lib\site-packages\requests\models.py", line 442, in prepare
+    self.prepare_body(data, files, json)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\MayaraGomesSilva\Downloads\cr api\venv\Lib\site-packages\requests\models.py", line 592, in prepare_body
+    body = complexjson.dumps(json, allow_nan=False)
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\json\__init__.py", line 242, in dumps
+    **kw).encode(obj)
+          ~~~~~~^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\json\encoder.py", line 202, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\json\encoder.py", line 263, in iterencode
+    return _iterencode(o, 0)
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\json\encoder.py", line 182, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+                    f'is not JSON serializable')
+TypeError: Object of type datetime is not JSON serializable
+2026-11-25 13:01:51,066 - INFO - ==================================================
+2026-11-25 13:01:51,066 - INFO - INICIANDO ATUALIZAÇÃO DA QIVE
+2026-11-25 13:03:25,187 - INFO - Atualização concluída com sucesso! Total de notas: 5191 | Tempo: 94.12 segundos
+2026-11-26 17:35:45,243 - INFO - ==================================================
+2026-11-26 17:35:45,245 - INFO - INICIANDO ATUALIZAÇÃO DA QIVE
+2026-11-26 17:37:44,506 - INFO - Atualização concluída com sucesso! Total de notas: 5194 | Tempo: 119.26 segundos
