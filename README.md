@@ -1,3 +1,4 @@
+
 # Pipeline ETL para Integração e Validação de Dados Fiscais | Python & Engenharia de Dados
 
 ## Sobre o projeto
@@ -6,25 +7,23 @@ Projeto desenvolvido com Python, com foco em Engenharia de Dados, para automatiz
 
 O principal objetivo foi integrar duas fontes de dados distintas: as informações fiscais disponibilizadas pela API REST da Qive e uma planilha Excel de Contas a Receber, armazenada no ambiente corporativo do SharePoint e acessada por meio do OneDrive sincronizado.
 
-A partir da integração dessas fontes, foi desenvolvido um pipeline ETL responsável pela ingestão, transformação, cruzamento e validação dos dados, identificando inconsistências entre os registros fiscais e financeiros.
+A partir da integração dessas fontes, foi desenvolvido um pipeline ETL responsável pela ingestão, transformação, cruzamento e validação dos dados.
 
-Para complementar a solução, também foi desenvolvida uma aplicação com Streamlit, permitindo consultas interativas e facilitando a análise das divergências identificadas.
+Para complementar a solução, também desenvolvi uma aplicação com Streamlit para consultas interativas e análise das divergências identificadas.
 
 ## Objetivos
 
-- Automatizar a conferência de Notas Fiscais entre diferentes fontes de dados.
+- Automatizar a conferência de notas fiscais entre diferentes fontes de dados.
 - Identificar divergências entre os registros da Qive e da planilha de Contas a Receber.
 - Reduzir atividades manuais e retrabalho operacional.
 - Estruturar um processo de ingestão e transformação de dados.
-- Disponibilizar os resultados de forma organizada para consulta e análise.
+- Disponibilizar os resultados para consulta e análise.
 
 ## Arquitetura da solução
 
-O projeto foi estruturado seguindo os conceitos de ETL (Extract, Transform, Load), com separação entre ingestão, processamento e disponibilização dos dados.
+O projeto foi estruturado seguindo os conceitos de ETL (Extract, Transform, Load), separando as etapas de ingestão, processamento e disponibilização dos dados.
 
 ### 1. Extract — Extração e ingestão
-
-A etapa de extração contempla duas fontes principais:
 
 **API REST Qive**
 - Consumo de dados fiscais por meio de requisições HTTP.
@@ -33,120 +32,105 @@ A etapa de extração contempla duas fontes principais:
 
 **Planilha Excel de Contas a Receber (CR)**
 - Leitura da planilha disponibilizada no ambiente corporativo.
-- Acesso ao arquivo por meio do diretório do OneDrive sincronizado com o SharePoint.
-- Utilização da planilha como fonte de dados financeiros para o cruzamento com as informações fiscais.
+- Acesso pelo diretório do OneDrive sincronizado com o SharePoint.
+- Utilização como fonte de dados financeiros para cruzamento com as informações fiscais.
 
-### 2. Estratégia de consumo da API e armazenamento
+### 2. Consumo da API, armazenamento e agendamento
 
-Uma decisão importante na arquitetura foi separar o consumo da API Qive do processamento principal.
+Separei o consumo da API Qive do processamento principal, criando um módulo independente para realizar as requisições e armazenar os dados extraídos em JSON.
 
-Para isso, foi desenvolvido um módulo independente responsável por:
-- Realizar as requisições à API.
-- Extrair e organizar os dados retornados.
-- Armazenar as informações em um arquivo JSON.
-- Registrar as execuções por meio de logs.
-- Permitir atualizações independentes da base extraída.
+Também implementei logs para registrar as execuções e possíveis erros.
 
-Essa abordagem possibilita reutilizar os dados armazenados localmente nas próximas execuções, evitando chamadas repetitivas à API sempre que o processamento principal for executado.
-
-Dessa forma, a atualização dos dados fiscais acontece de maneira independente do processo de consolidação e validação.
+Utilizei o Agendador de Tarefas do Windows (Task Scheduler) para automatizar a execução diária da extração, permitindo atualizar os dados sem precisar consumir a API novamente a cada processamento.
 
 ### 3. Transform — Transformação e integração
 
-Após a ingestão, os dados passam por um processo de organização e transformação utilizando Python e Pandas.
+Utilizando Python e Pandas, desenvolvi o processamento responsável por:
 
-As principais atividades são:
-- Leitura e processamento dos arquivos Excel e JSON.
-- Padronização e organização das estruturas de dados.
-- Tratamento dos tipos de dados.
-- Integração das informações provenientes das duas fontes.
-- Cruzamento dos registros considerando filial, número da nota fiscal e valores.
-- Identificação e classificação de divergências.
+- Ler e organizar os arquivos Excel e JSON.
+- Padronizar as estruturas de dados.
+- Tratar os tipos de dados.
+- Integrar as informações das duas fontes.
+- Cruzar os registros considerando filial, número da nota fiscal e valores.
+- Identificar e classificar divergências.
 
-O processo considera que uma mesma nota fiscal pode estar associada a filiais diferentes, tornando necessário utilizar critérios combinados para realizar a validação corretamente.
+O processo considera que uma mesma nota fiscal pode estar associada a filiais diferentes, tornando necessário utilizar critérios combinados para realizar a validação.
 
 ### 4. Load — Geração e disponibilização dos resultados
 
 Após o processamento, os resultados são consolidados em um arquivo Excel.
 
-A solução realiza:
-- Geração de uma planilha com os registros identificados como divergentes.
+- Geração de uma planilha com os registros divergentes.
 - Organização das informações para facilitar a conferência.
 - Exportação do arquivo final para uma pasta sincronizada com o SharePoint.
 
-Isso permite que os resultados fiquem disponíveis no ambiente corporativo, facilitando o acesso às informações.
-
 ### 5. Aplicação de consulta — Streamlit
 
-Para complementar o pipeline, foi desenvolvida uma aplicação utilizando Streamlit, com o objetivo de disponibilizar os dados processados de forma interativa.
+Desenvolvi uma aplicação utilizando Streamlit para disponibilizar os dados processados de forma interativa.
 
 A aplicação permite:
+
 - Consultar os registros divergentes.
 - Visualizar as informações de forma estruturada.
 - Aplicar filtros para localizar registros específicos.
-- Facilitar a conferência e análise das inconsistências identificadas.
-
-A interface foi pensada para tornar o acesso aos resultados mais simples, reduzindo a necessidade de consultas manuais diretamente nos arquivos Excel.
+- Facilitar a conferência e análise das inconsistências.
 
 ## Fluxo do projeto
 
-1. Consumo dos dados fiscais por meio da API REST da Qive.
+1. Consumo dos dados fiscais pela API REST da Qive.
 2. Armazenamento dos dados extraídos em JSON.
-3. Registro das execuções e possíveis erros por meio de logs.
-4. Leitura da planilha Excel de Contas a Receber pelo OneDrive sincronizado com o SharePoint.
-5. Processamento e transformação dos dados utilizando Python e Pandas.
-6. Cruzamento das informações fiscais e financeiras.
-7. Identificação das divergências entre as fontes.
-8. Geração do arquivo Excel consolidado.
-9. Disponibilização do resultado no SharePoint.
-10. Consulta dos registros por meio da aplicação Streamlit.
+3. Registro das execuções por meio de logs.
+4. Agendamento diário da extração pelo Windows Task Scheduler.
+5. Leitura da planilha Excel de Contas a Receber pelo OneDrive sincronizado com SharePoint.
+6. Processamento e transformação com Python e Pandas.
+7. Cruzamento das informações fiscais e financeiras.
+8. Identificação das divergências.
+9. Geração do Excel consolidado.
+10. Disponibilização dos resultados no SharePoint e consultas pelo Streamlit.
 
 ## Tecnologias utilizadas
 
 | Tecnologia | Aplicação |
 |---|---|
 | Python | Desenvolvimento do pipeline |
-| Pandas | Manipulação, transformação e integração dos dados |
+| Pandas | Manipulação e transformação dos dados |
 | Requests | Consumo da API REST |
-| XML / ElementTree | Extração de informações dos documentos XML |
-| JSON | Armazenamento local dos dados extraídos |
+| XML / ElementTree | Extração de informações dos XMLs |
+| JSON | Armazenamento dos dados extraídos |
 | Logging | Registro das execuções e erros |
-| OpenPyXL | Manipulação e exportação de arquivos Excel |
-| Streamlit | Desenvolvimento da aplicação de consulta |
+| Windows Task Scheduler | Agendamento diário da ingestão |
+| OpenPyXL | Manipulação de arquivos Excel |
+| Streamlit | Aplicação de consulta |
 | OneDrive | Acesso à planilha de origem |
-| SharePoint | Disponibilização e armazenamento dos arquivos |
+| SharePoint | Armazenamento e disponibilização dos arquivos |
 | Git / GitHub | Versionamento do projeto |
 
 ## Resultados e benefícios
 
-A solução foi desenvolvida para tornar o processo de conferência fiscal e financeira mais eficiente e estruturado.
-
-Entre os principais benefícios:
 - Integração de diferentes fontes de dados.
-- Automatização de etapas de conferência.
+- Automatização das etapas de conferência.
 - Redução de chamadas desnecessárias à API.
-- Reutilização dos dados extraídos.
+- Atualização diária automatizada dos dados fiscais.
+- Reutilização dos dados armazenados em JSON.
 - Identificação estruturada de divergências.
 - Rastreabilidade das execuções por meio de logs.
 - Centralização dos resultados no SharePoint.
-- Disponibilização de consultas interativas por meio do Streamlit.
+- Consultas interativas por meio do Streamlit.
 
 ## Aprendizados e aplicação de Engenharia de Dados
 
-O desenvolvimento do projeto proporcionou experiência prática com conceitos importantes de Engenharia de Dados, incluindo:
+O projeto proporcionou experiência prática com:
 
 - Construção de pipelines ETL.
 - Ingestão de dados via API REST.
 - Integração de fontes heterogêneas.
 - Armazenamento e reutilização de dados.
 - Transformação e validação de informações.
-- Organização e separação de responsabilidades no código.
+- Agendamento e automação de processos.
 - Registro e monitoramento de execuções.
 - Disponibilização de dados para consumo por aplicações.
 
 ## Estrutura do projeto
-
-A estrutura abaixo representa uma sugestão de organização dos módulos:
 
 ```text
 projeto/
@@ -154,33 +138,38 @@ projeto/
 ├── main.py
 ├── atualizar.py
 ├── atualizacao.qive.log
+│
 ├── src/
-│   └── conexao.py
+│   ├── conexao.py
 │   ├── tratando_dados.py
 │   ├── filtros.py
 │   ├── config_demo.py
 │   └── join_tabelas.py
+│
 ├── telas/
-│   └── app.py
+│   ├── app.py
 │   ├── emitido.py
 │   ├── divergencia.py
 │   └── config.toml
+│
 ├── arquivos/
-│   └── api.json
+│   ├── api.json
 │   ├── divergente.xlsx
 │   ├── join_entre_tabelas.xlsx
 │   ├── CR - NF 2026.xlsx
-│   └── notas_ficais_ficticias.xlsx
+│   └── notas_fiscais_ficticias.xlsx
+│
 ├── img/
 │   └── logo.svg
+│
 ├── requirements.txt
 └── README.md
 ```
 
-*Observação: ajuste a estrutura acima conforme os nomes e diretórios reais do repositório.*
+## Tecnologias e competências
+
+Python | Engenharia de Dados | ETL | API REST | Pandas | Streamlit | JSON | Logging | SharePoint | OneDrive
 
 ---
 
-**Desenvolvido com Python | Engenharia de Dados | ETL | Integração de Dados | Automação**
- 
- 
+**Projeto desenvolvido com foco em integração, qualidade e disponibilização de dados.**
