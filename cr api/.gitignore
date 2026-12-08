@@ -1,0 +1,17 @@
+__pycache____pycache__/
+.venv/
+venv/
+*.pyc
+*.log
+
+
+.env
+.env.*
+
+!.env.example
+
+arquivos/
+*.xlsx
+*.xls
+*.xml
+*.json

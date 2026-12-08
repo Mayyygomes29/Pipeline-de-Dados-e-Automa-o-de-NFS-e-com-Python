@@ -11,11 +11,11 @@ import xml.etree.ElementTree as ET
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 ARQUIVOS_DIR = BASE_DIR / "arquivos"
-ARQUIVO_JSON = ARQUIVOS_DIR / "teste_api.json"
-ARQUIVO_EXCEL = "C:/Users/MayaraGomesSilva/OneDrive - Opalus - Ativos em saúde/Shortcuts/Ciclo da Receita - CONTROLE CR/CR - Notas Fiscais - 2026.xlsx"
+ARQUIVO_JSON = ARQUIVOS_DIR / "api.json"
+ARQUIVO_EXCEL_ORIGINAL = os.getenv('ARQUIVO_EXCEL')
+ARQUIVO_EXCEL_FICTICIO = ARQUIVOS_DIR/ "notas_fiscais_ficticias.xlsx"
 
 
-#ONDRIVE = "C:/Users/MayaraGomesSilva/OneDrive - Opalus - Ativos em saúde/Shortcuts/Ciclo da Receita - CONTROLE CR/CR - Notas Fiscais - 2026.xlsx"
 BASE_URL = "https://api.arquivei.com.br/v1/dfe/nfse"
 
 load_dotenv()
@@ -75,7 +75,6 @@ def salvar_json(dados):
 
 #CONECTANDO API, TEM CACHE E NÃO SALVA ID'S DUPLICADOS
 def conectando_api(atualizar=False, ttl=600):
-
     #Verifica se existe cache local
     if ARQUIVO_JSON.exists() and not atualizar:
         idade = time.time() - ARQUIVO_JSON.stat().st_mtime
@@ -95,23 +94,17 @@ def conectando_api(atualizar=False, ttl=600):
 
     try:
         with requests.Session() as session:
-
             while True:
-
                 payload = body.copy()
-
                 if proximo_token:
                     payload["paginator"] = proximo_token
-
                 response = session.post(
                     BASE_URL,
                     headers=headers,
                     json=payload,
                     timeout=(10, 60)
                 )
-
                 print("Concluído o acesso")
-
                 response.raise_for_status()
                 resposta = response.json()
 
@@ -121,12 +114,10 @@ def conectando_api(atualizar=False, ttl=600):
                     break
 
                 todas.extend(dados)
-
                 print(
                     f"Página {pagina}: {len(dados)} notas "
                     f"| Total: {len(todas)}"
                 )
-
                 proximo_token = resposta.get("paginator")
 
                 if not proximo_token:
@@ -136,15 +127,11 @@ def conectando_api(atualizar=False, ttl=600):
 
         #Atualiza os registros sem duplicar IDs
         notas_unicas = {}
-
         for nota in dados_antigos + todas:
-
             identificador = nota.get("id")
-
             if identificador is not None:
                 notas_unicas[str(identificador)] = nota
-
-        # Preserva registros sem ID
+                
         sem_id = [
             nota for nota in dados_antigos + todas
             if nota.get("id") is None
@@ -168,13 +155,12 @@ def conectando_api(atualizar=False, ttl=600):
         if dados_antigos:
             print("Utilizando dados antigos do JSON.")
             return dados_antigos
-
         return None
 
 
-#Lê arquivo excel do serviço controlado
+#Lê o arquivo excel manual do cr e filtra pelo ano de 2026
 def lendo_arquivo_excel():
-    df_cr = pd.read_excel(ARQUIVO_EXCEL,sheet_name='UNIFICADO',dtype={'NF': 'string'}) 
+    df_cr = pd.read_excel(ARQUIVO_EXCEL_FICTICIO,sheet_name='UNIFICADO',dtype={'NF': 'string'}) 
     df_copia = df_cr.copy()
     df_copia = df_copia[df_copia['DATA'] >= '2026/01/01']
     df = df_copia.to_excel('arquivos/CR -NF 2026.xlsx')

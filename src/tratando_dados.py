@@ -12,11 +12,10 @@ from openpyxl.styles import Font, PatternFill, Alignment
 
 
 
-
-
 BASE_DIR = Path(__file__).resolve().parent.parent
 ARQUIVOS_DIR = BASE_DIR / "arquivos"
-ARQUIVO_JSON = ARQUIVOS_DIR / "teste_api.json"
+ARQUIVO_JSON = ARQUIVOS_DIR / "api.json"
+JOIN_TABELAS = ARQUIVOS_DIR / "join_entre_tabelas.xlsx"
 
 
 #transforma o arq json em dataframe, no entanto, os dados ainda estão codificados aqui
@@ -118,36 +117,32 @@ def lendo_xml(lista_xml):
 
 
 #tratando dataframe
-def tratando_df(df,col=None, renomear=None, remover=None, alterar=None):
+def tratando_df(df, col=None, renomear=None, remover=None, alterar=None):
     try:
-        #Renomear colunas
+        renomear = renomear or {}
+        remover = remover or []
+        alterar = alterar or {}
+
         df = df.rename(columns={
             coluna: novo_nome
             for coluna, novo_nome in renomear.items()
             if coluna in df.columns and novo_nome not in df.columns
         })
 
-        # Substituir valores de uma coluna
         if col in df.columns:
             df[col] = df[col].replace(alterar)
 
-        #Remover colunas
-        df = df.drop(
-            columns=remover,
-            errors='ignore'
-        )
+        df = df.drop(columns=remover, errors='ignore')
 
-        # Remover colunas duplicadas
         df = df.loc[:, ~df.columns.duplicated()]
-
-        #colocando todas as colunas com letra maiuscula
         df.columns = df.columns.str.upper()
 
         print("Colunas tratadas!")
         return df
+
     except Exception as e:
         print(f"Erro ao tratar DataFrame: {e}")
-        return df
+        raise
 
 
 #alterando tipo de dados de uma coluna
@@ -156,14 +151,14 @@ def alterando_tipo_dados(df, dados = dict):
     return df
 
 
-#Faz uma verificação nos cnpj's e retorna o nome correto na filial
-def padronização_filial_api(df):
-    df.loc[df['CNPJ FILIAL'] == '29366549000186','FILIAL'] = 'PREMIER NITEROI'
-    df.loc[df['CNPJ FILIAL'] == '08670584000114', 'FILIAL'] = 'PLENO MATRIZ'
-    df.loc[df['CNPJ FILIAL'] == '08670584000467', 'FILIAL'] = 'PLENO BSB'
-    df.loc[df['CNPJ FILIAL'] == '08670584001005', 'FILIAL'] = 'PLENO ES'
-    df.loc[df['CNPJ FILIAL'] == '08670584000890', 'FILIAL'] = 'PLENO RJ'
-    df.loc[df['CNPJ FILIAL'] == '08670584000629', 'FILIAL'] = 'PLENO SP'
+#padronizando filiais pelo cnpj
+def padronizacao_filial_api(df, filiais):
+    df['CNPJ FILIAL'] = (
+        df['CNPJ FILIAL']
+        .astype('string')
+        .str.replace(r'\D', '', regex=True)
+    )
+    df['FILIAL'] = df['CNPJ FILIAL'].map(filiais).fillna(df['FILIAL'])
     return df
 
 
@@ -175,9 +170,9 @@ def excluindo_colunas_manual(df):
 
 # Padronizando nomes das filiais da tabela excel
 def padronizacao_filial_manual(df):
-    df['FILIAL'] = df['FILIAL'].replace({'GERIATRICS BARRA':'GERIATRICS', 
-                                         'PREMIER NITERÓI' : 'PREMIER NITEROI', 
-                                         'PREMIER SP': 'PREMIER BROOKLIN'})
+    df['FILIAL'] = df['FILIAL'].replace({'GRUPO GAMA':'Grupo G', 
+                                         'EMPRESA ALFA' : 'EMPRESA A', 
+                                         'FORNECEDORA DELTA': 'FORNECEDOR D'})
     return df
 
 
@@ -186,14 +181,12 @@ def padronizando_merge_fonte_de_dados(df):
     df['_merge'] = df['_merge'].map({'both':'AMBOS',
                                     'left_only': 'API',
                                     'right_only': 'MANUAL'})
-
-
     return df
 
 
 #exportando excel direto para a pasta do ondrive 
 def exportando_excel():
-    excel = pd.read_excel('arquivos/join_entre_tabelas.xlsx', dtype={'CODIGOVERIFICACAO': 'string','IDNFSE': 'string',
+    excel = pd.read_excel(JOIN_TABELAS, dtype={'CODIGOVERIFICACAO': 'string','IDNFSE': 'string',
                                                                         'NF': 'string',
                                                                         'CODIGOVERIFICACAO': 'string',
                                                                         'CPF': 'string',
@@ -201,39 +194,33 @@ def exportando_excel():
                                                                         'CNPJ FILIAL': 'string',
                                                                         'NFSESUBSTITUIDA': 'string'})
 
-    filtrando = {
-        filial: grupo
-        for filial, grupo in excel.groupby('DIVERGENTE')
-    }
-
-    filtrando = filtrando[True].copy()
+    excel["DIVERGENTE"] = (
+    excel["DIVERGENTE"]
+    .astype(str)
+    .str.strip()
+    .str.lower()
+)
+    filtrando = excel[
+        excel["DIVERGENTE"] == "true"
+    ].copy()
     filtrando = filtrando.convert_dtypes()
 
 
-    # Criar arquivo
     wb = Workbook()
     nome_aba = "Divergentes"
-
     if nome_aba in wb.sheetnames:
         ws = wb[nome_aba]
-
-        # Limpa os dados antigos
         ws.delete_rows(1, ws.max_row)
-
     else:
         ws = wb.create_sheet(nome_aba)
 
-    # Estilos do cabeçalho
     fonte = Font(bold=True, color="FFFFFF", size=11)
 
     preenchimento = PatternFill(
         fill_type="solid",
         fgColor="1F4E78"
     )
-
     alinhamento = Alignment(horizontal="center")
-
-    # Exportar dados
     linhas = dataframe_to_rows(
         filtrando,
         index=False,
@@ -289,7 +276,6 @@ def exportando_excel():
             nova_linha.append(cell)
         ws.append(nova_linha)
 
-    # Criar tabela estruturada
     ultima_coluna = get_column_letter(len(filtrando.columns))
     ultima_linha = len(filtrando) + 1
 
@@ -310,5 +296,4 @@ def exportando_excel():
 
     ws.add_table(tabela)
     wb.save('./arquivos/divergente.xlsx')
-    wb.save("C:/Users/MayaraGomesSilva/OneDrive - Opalus - Ativos em saúde/Shortcuts/Ciclo da Receita - CONTROLE CR/CR - NF's DIVERGENTES/NF'S DIVERGENTES.xlsx")
     print("Excel exportado com sucesso!")

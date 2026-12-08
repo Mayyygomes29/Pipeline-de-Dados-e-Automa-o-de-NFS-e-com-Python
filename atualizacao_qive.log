@@ -111,3 +111,9 @@ TypeError: Object of type datetime is not JSON serializable
 2026-11-26 17:35:45,243 - INFO - ==================================================
 2026-11-26 17:35:45,245 - INFO - INICIANDO ATUALIZAÇÃO DA QIVE
 2026-11-26 17:37:44,506 - INFO - Atualização concluída com sucesso! Total de notas: 5194 | Tempo: 119.26 segundos
+2026-12-01 09:55:17,992 - INFO - ==================================================
+2026-12-01 09:55:17,992 - INFO - INICIANDO ATUALIZAÇÃO DA QIVE
+2026-12-01 09:58:42,179 - INFO - Atualização concluída com sucesso! Total de notas: 5223 | Tempo: 204.14 segundos
+2026-12-08 15:23:38,539 - INFO - ==================================================
+2026-12-08 15:23:38,539 - INFO - INICIANDO ATUALIZAÇÃO DA QIVE
+2026-12-08 15:25:05,312 - INFO - Atualização concluída com sucesso! Total de notas: 5259 | Tempo: 86.77 segundos

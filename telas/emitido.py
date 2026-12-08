@@ -1,12 +1,12 @@
 import pandas as pd
 
-from src.metricas import obter_filial
+from src.filtros import obter_filial
 import streamlit as st
 from pathlib import Path
 from main import main
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-ARQUIVO_JSON = BASE_DIR / "arquivos" / "teste_api.json"
+ARQUIVO_JSON = BASE_DIR / "arquivos" / "api.json"
 ARQUIVO_EXCEL = BASE_DIR / "arquivos" / "CR -NF 2026.xlsx"
 LOGO = BASE_DIR / "img" / "LOGO OPALUS 1.svg"
 

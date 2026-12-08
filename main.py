@@ -1,12 +1,12 @@
 from pathlib import Path
 import sys
 from src.join_tabelas import join_entre_tabelas
-from src.metricas import metricas, filtrando_filial, filtrando_divergente
+from src.filtros import soma_de_cada_arquivo, filtrando_filial, filtrando_divergente
 from src.conexao import lendo_arquivo_excel
 from src.tratando_dados import (exportando_excel, transformando_json_em_dataframe, descodificando_xml,lendo_xml,
-                                tratando_df, alterando_tipo_dados,padronização_filial_api,
+                                tratando_df, alterando_tipo_dados,padronizacao_filial_api,
                                 excluindo_colunas_manual,padronizacao_filial_manual, padronizando_merge_fonte_de_dados, exportando_excel)
-
+from src.config_demo import EMPRESAS_API, FILIAIS_API
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
@@ -18,7 +18,7 @@ def main():
     df_xml = transformando_json_em_dataframe()
     descodificado = descodificando_xml(df_xml)
     lendo = lendo_xml(descodificado) 
-    tratando = tratando_df(lendo, 'FILIAL', renomear={
+    tratando = tratando_df(df=lendo, renomear={
                 'Numero': 'NF',
                 'RazaoSocial': 'EMPRESA',
                 'ValorIss': 'ISS',
@@ -40,13 +40,10 @@ def main():
                 'Complemento','RegimeEspecialTributacao','OptanteSimplesNacional','OpSimpNac','IncentivoFiscal',
                 'Serie','FILIAL UF','ResponsavelRetencao','CodigoTributacaoMunicipio','Art'
 
-            ], alterar={'RICARDO RODRIGUES E MARENIZIA B. S. RODRIGUES CONSULTORIOS S.A.': 'GERIATRICS',
-                                                 'PREMIER RESIDENCE HOSPITAL S/A' : 'PREMIER BROOKLIN',
-                                                 'CLINICA BARRA DA TIJUCA LTDA' : 'PREMIER BARRA',
-                                                 'CASA GERIATRICA PAISSANDU LTDA': 'PREMIER FLAMENGO',
-                                                 'GERIATRICA LEBLON LTDA' : 'PREMIER LEBLON'})
+            ],alterar=EMPRESAS_API)
+    
     alterando_dado = alterando_tipo_dados(tratando, {'CNPJ FILIAL': 'string'})
-    df_tratado= padronização_filial_api(alterando_dado)
+    df_tratado= padronizacao_filial_api(alterando_dado, filiais = FILIAIS_API )
 
     #TRATANDO CR MANUAL
     lendo_excel = lendo_arquivo_excel()
@@ -56,7 +53,7 @@ def main():
     #JOIN DAS TABELAS
     merge_tabelas = join_entre_tabelas(df_tratado, padronizando_filial)
     padronizando = padronizando_merge_fonte_de_dados(merge_tabelas)
-    metricas_stremlit = metricas(padronizando)
+    metricas_stremlit = soma_de_cada_arquivo(padronizando)
     agrupando_filial = filtrando_filial(padronizando)
     dados_divergente = filtrando_divergente(padronizando)
     exportando_excel()

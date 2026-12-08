@@ -1,6 +1,6 @@
 import pandas as pd
 
-def metricas(df):
+def soma_de_cada_arquivo(df):
     ambos = (df['_merge'] == 'AMBOS').sum()
     api = (df['_merge'] == 'API').sum()
     cr = (df['_merge'] == 'MANUAL').sum()
