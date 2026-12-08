@@ -23,6 +23,10 @@ Para complementar a solução, também desenvolvi uma aplicação com Streamlit 
 
 O projeto foi estruturado seguindo os conceitos de ETL (Extract, Transform, Load), separando as etapas de ingestão, processamento e disponibilização dos dados.
 
+## Arquitetura do Pipeline
+
+![Pipeline ETL](pipeline.png)
+
 ### 1. Extract — Extração e ingestão
 
 **API REST Qive**
