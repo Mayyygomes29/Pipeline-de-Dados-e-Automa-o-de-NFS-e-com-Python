@@ -23,9 +23,9 @@ Para complementar a solução, também desenvolvi uma aplicação com Streamlit 
 
 O projeto foi estruturado seguindo os conceitos de ETL (Extract, Transform, Load), separando as etapas de ingestão, processamento e disponibilização dos dados.
 
-## Arquitetura do Pipeline
+## Arquitetura do Pipeline ETL
 
-![Pipeline ETL](pipeline.png)
+![Pipeline ETL para Dados Fiscais](Pipeline%20ETL%20para%20Dados%20Fiscais%20%281%29.png)
 
 ### 1. Extract — Extração e ingestão
 
