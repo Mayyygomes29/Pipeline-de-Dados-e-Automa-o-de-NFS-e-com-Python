@@ -79,6 +79,11 @@ A aplicação permite:
 - Aplicar filtros para localizar registros específicos.
 - Facilitar a conferência e análise das inconsistências.
 
+![Resultado do processamento](Captura%20de%20tela%202026-12-08%20160156.png)
+
+
+![Visualização das divergências](Captura%20de%20tela%202026-12-08%20160310.png)
+
 ### 6. Agendamento da ingestão
 
 Utilizei o Agendador de Tarefas do Windows (Task Scheduler) para automatizar a execução diária do consumo da API Qive, atualizando os dados armazenados em JSON e registrando as execuções em logs.
